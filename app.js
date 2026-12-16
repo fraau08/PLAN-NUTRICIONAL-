@@ -150,7 +150,7 @@ function contar(nodo, hasta, clave){
 }
 
 /* ============================  EL PLATO DEL DÍA  ============================ */
-const MCOL = {cafe:"#e0a86a", comida:"#ff6a4d", merienda:"#ffc83d", cena:"#b9a6ff", extraHyrox:"#7fd0f0"};
+const MCOL = {cafe:"#d9b38c", comida:"#ff7a59", merienda:"#ffd166", cena:"#a5a4ff", extraHyrox:"#7fd6f2"};
 let pow = null;   // toma recién marcada, para animarla
 function platoCard(iso, antes){
   const ini = arranqueISO(), pt = primerTupper();
@@ -210,7 +210,7 @@ function platoCard(iso, antes){
     const kv = antes ? p.L.comida.kcal+p.L.cena.kcal : Math.round(t.kcal);
     const max = OBJETIVO.kcalHyrox || OBJETIVO.kcal;
     top.appendChild(el("span",null, antes ? "Comida + cena" : "Energía del día"));
-    top.appendChild(el("b",null, kv+" kcal · objetivo "+OBJETIVO.kcal+(OBJETIVO.kcalHyrox ? " / "+OBJETIVO.kcalHyrox+" con HYROX" : "")));
+    top.appendChild(el("b",null, kv+" / "+OBJETIVO.kcal+" kcal"));
     barPct = Math.min(100, kv/max*100); markPct = OBJETIVO.kcal/max*100;
   }
   pr.appendChild(top);
@@ -225,6 +225,7 @@ function platoCard(iso, antes){
       : (FIJO.cafe ? `Plan del día: ${p.L.totalKcal} kcal · ${p.L.totalProt} g de proteína.` : `Tuppers del día: ${tupK} kcal. Apunta desayuno y merienda más abajo para ver el total.`));
   if(!antes && (+r.extraKcal||0) > 0) nota += ` Incluye ${r.extraKcal} kcal fuera del plan.`;
   if(!antes && t.kcal > OBJETIVO.kcal*1.08) nota += " Hoy vas por encima del objetivo.";
+  if(OBJETIVO.kcalHyrox) nota += " Con HYROX, el objetivo sube a "+OBJETIVO.kcalHyrox+" kcal.";
   pr.appendChild(el("div","pnote",nota));
   c.append(fig, lg, pr);
   return c;
