@@ -1201,7 +1201,7 @@ document.addEventListener("visibilitychange", ()=>{
   const h = location.hash.slice(1); if(TITULOS[h]) tab=h;
   render.dia = todayISO();
   cargarPerfil();
-  if("serviceWorker" in navigator && location.protocol==="https:"){
+  if("serviceWorker" in navigator && location.hostname.endsWith("github.io")){
     navigator.serviceWorker.register("sw.js").catch(()=>{});
   }
 })();
