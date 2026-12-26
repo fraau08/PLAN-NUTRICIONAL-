@@ -1,6 +1,6 @@
 /* Service worker: la app funciona sin conexión y, cuando hay internet,
    siempre carga la última versión publicada (primero red, luego caché). */
-const CACHE = "plan-nutricional-v3";
+const CACHE = "plan-nutricional-v4";
 const ARCHIVOS = [
   "./", "./index.html", "./style.css", "./data.js", "./app.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"

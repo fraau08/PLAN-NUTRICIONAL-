@@ -191,7 +191,7 @@ const loteMag = (cocina, comida, cena, desayuno, merienda) => ({
 
 const PLAN_MAG = {
   FIJO:{},
-  OBJETIVO:{kcal:1725, kcalHyrox:1900, protMin:null, protMax:null, pesoIni:null, pesoObj:null},
+  OBJETIVO:{kcal:1725, kcalHyrox:1900, porDia:true, protMin:null, protMax:null, pesoIni:null, pesoObj:null},
   SEMANAS:[
     { n:1, lotes:{ dom:loteMag("Domingo","polloBoniato","lubina","yogurWhey","smoothie"),
                    mie:loteMag("Miércoles","merluzaPatata","hamburguesa","huevoAguacate","batidoNueces") }},
@@ -211,13 +211,13 @@ const PLAN_MAG = {
     ],
     temps: PLAN_ALV.COCINA.temps,
     avisos:[
-      "Recetas y cantidades de su app de nutrición. Los días de tupper suman entre 1.430 y 1.590 kcal con desayuno y merienda, por debajo de 1.725 (1.900 con HYROX).",
+      "Recetas y cantidades de su app de nutrición. Cada día tiene como objetivo las kcal de lo que le toca comer ese día (entre 1.400 y 1.730, patata de HYROX incluida), siempre por debajo de 1.725 (1.900 con HYROX).",
       "Los añadidos que propone la app (ensalada de tomate o de lechuga, melón con nueces) no están contados. La ensalada de tomate o lechuga se puede añadir sin preocuparse; el melón con nueces suma bastante más.",
       "Conservación: Agencia Catalana de Seguridad Alimentaria y NHS."
     ],
     notasPlan:[
       "Cada tanda trae su comida y su cena de tupper y también su desayuno (11:00) y su merienda (17:00), que se preparan al momento.",
-      "Días de tupper: entre 1.430 y 1.590 kcal con desayuno y merienda, por debajo de 1.725 (1.900 con HYROX). Proteína: entre 110 y 150 g al día.",
+      "El objetivo de kcal de cada día es la suma de lo que le toca ese día: entre 1.400 y 1.730 kcal, siempre por debajo de 1.725 (1.900 con HYROX). Proteína: entre 110 y 150 g al día.",
       "Martes y jueves, víspera de HYROX: añade 180 g de patata hervida a la cena (~140 kcal). Pésala en crudo.",
       "Domingo: comida, ensalada de lentejas, tomate y cebolla morada (381 kcal); cena, ensalada de pollo, manzana, espinacas, nueces y arándanos (374 kcal). Desayuno, cottage con frutos rojos; merienda, queso batido con nueces.",
       "Los añadidos de la app (ensalada de tomate o lechuga, melón con nueces) no están contados en las kcal."
