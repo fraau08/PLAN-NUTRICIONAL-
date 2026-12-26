@@ -73,6 +73,14 @@ function migrar(){
   }
 }
 
+/* ---- tomas fijas del día: café/merienda fijos (Álvaro) o desayuno/merienda de la tanda (Magdalena) ---- */
+function fijoDe(p){
+  if(FIJO.cafe || FIJO.merienda) return FIJO;
+  const src = (p && p.L && p.L.desayuno) ? p.L : (DOMINGO && DOMINGO.desayuno ? DOMINGO : null);
+  return src ? {cafe:src.desayuno, merienda:src.merienda} : {};
+}
+const titF = f => (f && f.tit) || "Café";
+
 /* ---- registros del día ---- */
 function dayRec(iso){
   const d = state.meals[iso];
@@ -82,8 +90,9 @@ function totalesDia(iso){
   const p = planDe(iso), r = dayRec(iso);
   let k=0,pr=0, pk=0, ppr=0;
   const add=(on,kc,pp)=>{pk+=kc;ppr+=pp;if(on){k+=kc;pr+=pp}};
-  if(FIJO.cafe) add(r.cafe, FIJO.cafe.kcal, FIJO.cafe.prot);
-  if(FIJO.merienda) add(r.merienda, FIJO.merienda.kcal, FIJO.merienda.prot);
+  const F = fijoDe(p);
+  if(F.cafe) add(r.cafe, F.cafe.kcal, F.cafe.prot);
+  if(F.merienda) add(r.merienda, F.merienda.kcal, F.merienda.prot);
   if(p.L){ add(r.comida,p.L.comida.kcal,p.L.comida.prot||0); add(r.cena,p.L.cena.kcal,p.L.cena.prot||0); }
   if(p.extra) add(r.extraHyrox, p.extra.kcal, 0);
   k += (+r.extraKcal||0); pr += (+r.extraProt||0);
@@ -157,9 +166,10 @@ function platoCard(iso, antes){
   const p = planDe(antes ? pt : iso);
   const r = antes ? {} : dayRec(iso);
   const t = totalesDia(iso);
-  const segs = FIJO.cafe ? [["cafe","Café",FIJO.cafe.kcal,false]] : [];
+  const F = fijoDe(p);
+  const segs = F.cafe ? [["cafe",titF(F.cafe),F.cafe.kcal,false]] : [];
   segs.push(p.L ? ["comida","Comida",p.L.comida.kcal,false] : ["comida",p.arranque?"Comida por tu cuenta":DOMINGO.com,0,true]);
-  if(FIJO.merienda) segs.push(["merienda","Merienda",FIJO.merienda.kcal,false]);
+  if(F.merienda) segs.push(["merienda","Merienda",F.merienda.kcal,false]);
   segs.push(p.L ? ["cena","Cena",p.L.cena.kcal,false] : ["cena",p.arranque?"Cena por tu cuenta":DOMINGO.cen,0,true]);
   if(p.extra && !antes) segs.push(["extraHyrox","Patata HYROX",p.extra.kcal,false]);
   const total = segs.reduce((a,s)=>a+(s[2]||500),0);
@@ -220,9 +230,9 @@ function platoCard(iso, antes){
   bar.append(fill, mark); pr.appendChild(bar);
   const tupK = p.L ? p.L.comida.kcal+p.L.cena.kcal+(p.extra ? p.extra.kcal : 0) : 0;
   let nota = antes
-    ? (FIJO.cafe ? `Ese día: ${p.L.totalKcal} kcal entre café, tupper, merienda y tupper.` : `Ese día: ${p.L.comida.kcal+p.L.cena.kcal} kcal entre los dos tuppers. Desayuno y merienda van aparte.`)
-    : (p.libre ? (p.arranque ? "Hoy cocinas la primera tanda; la comida y la cena de hoy no se contabilizan." : "La comida y la cena del domingo no se contabilizan.")
-      : (FIJO.cafe ? `Plan del día: ${p.L.totalKcal} kcal · ${p.L.totalProt} g de proteína.` : `Tuppers del día: ${tupK} kcal. Apunta desayuno y merienda más abajo para ver el total.`));
+    ? (F.cafe ? `Ese día: ${p.L.totalKcal} kcal entre ${titF(F.cafe).toLowerCase()}, tupper, merienda y tupper.` : `Ese día: ${p.L.comida.kcal+p.L.cena.kcal} kcal entre los dos tuppers. Desayuno y merienda van aparte.`)
+    : (p.libre ? (p.arranque ? "Hoy cocinas la primera tanda; la comida y la cena de hoy no se contabilizan." : (F.cafe && !FIJO.cafe ? "La comida y la cena del domingo no se contabilizan; el desayuno y la merienda, sí." : "La comida y la cena del domingo no se contabilizan."))
+      : (F.cafe && p.L.totalKcal ? `Plan del día: ${p.L.totalKcal} kcal · ${p.L.totalProt} g de proteína.` : `Tuppers del día: ${tupK} kcal. Apunta desayuno y merienda más abajo para ver el total.`));
   if(!antes && (+r.extraKcal||0) > 0) nota += ` Incluye ${r.extraKcal} kcal fuera del plan.`;
   if(!antes && t.kcal > OBJETIVO.kcal*1.08) nota += " Hoy vas por encima del objetivo.";
   if(OBJETIVO.kcalHyrox) nota += " Con HYROX, el objetivo sube a "+OBJETIVO.kcalHyrox+" kcal.";
@@ -236,8 +246,9 @@ const TOMAS = [["cafe",10.5,13],["comida",13.5,16],["merienda",16.5,20],["cena",
 function ahoraCard(iso, antes){
   const ini = primerTupper();
   const p = planDe(antes ? ini : iso), r = antes ? {} : dayRec(iso);
-  const info = k => k==="cafe" ? (FIJO.cafe ? Object.assign({}, FIJO.cafe) : null)
-    : k==="merienda" ? (FIJO.merienda ? Object.assign({}, FIJO.merienda) : null)
+  const F = fijoDe(p);
+  const info = k => k==="cafe" ? (F.cafe ? Object.assign({}, F.cafe, F.cafe.ing ? {rec:F.cafe} : {}) : null)
+    : k==="merienda" ? (F.merienda ? Object.assign({}, F.merienda, F.merienda.ing ? {rec:F.merienda} : {}) : null)
     : k==="extraHyrox" ? (p.extra && !antes ? {hora:"con la cena", nombre:"Víspera de HYROX: "+p.extra.nombre, kcal:p.extra.kcal} : null)
     : (p.L ? Object.assign({hora: HORAS[k], rec:p.L[k]}, p.L[k]) : null);
   const esHoy = iso===todayISO();
@@ -266,13 +277,13 @@ function ahoraCard(iso, antes){
   const m = info(key);
   c.style.setProperty("--c", MCOL[key]);
   c.appendChild(el("div","cap",cap));
-  c.appendChild(el("h3","anom", m.rec ? "Tupper · "+m.nombre : m.nombre));
+  c.appendChild(el("h3","anom", m.rec && !m.rec.fresco ? "Tupper · "+m.nombre : m.nombre));
   c.appendChild(el("div","macros", m.kcal+" kcal"+(m.prot!=null ? " · "+m.prot+" g de proteína" : "")));
   if(m.rec){
     const ings = el("div","ings");
     for(const [nm,q] of m.rec.ing) ings.appendChild(el("span",null,nomIng(nm)+" "+qty(nm,q)));
     c.appendChild(ings);
-    c.appendChild(el("div","tiny muted","Por ración, pesos en crudo."));
+    c.appendChild(el("div","tiny muted",m.rec.fresco ? "Se prepara al momento." : "Por ración, pesos en crudo."));
   }
   const row = el("div","arow");
   if(!antes){
@@ -405,7 +416,7 @@ function viewHoy(){
     body.appendChild(el("div","macros",`${kcal} kcal`+(prot!=null ? ` · ${prot} g de proteína` : "")));
     if(recipe){
       const bt = el("button","linkbtn","Ver ingredientes y preparación →");
-      bt.onclick=()=>openReceta(recipe, p.semPlan, p.L.cocina);
+      bt.onclick=()=>openReceta(recipe, p.semPlan, p.L ? p.L.cocina : "Domingo");
       body.appendChild(bt);
     }
     if(extraNota){
@@ -417,7 +428,8 @@ function viewHoy(){
     if(pow===key) row.classList.add("recien");
     card.appendChild(row);
   };
-  if(FIJO.cafe) mk("cafe", FIJO.cafe.hora, FIJO.cafe.nombre, FIJO.cafe.kcal, FIJO.cafe.prot);
+  const F = fijoDe(p);
+  if(F.cafe) mk("cafe", F.cafe.hora+(F.cafe.tit && F.cafe.tit!=="Café" ? " · "+F.cafe.tit : ""), F.cafe.nombre, F.cafe.kcal, F.cafe.prot, F.cafe.ing ? F.cafe : null);
   if(p.libre){
     const row = el("div","meal");
     row.appendChild(el("div","tick hide"));
@@ -429,7 +441,7 @@ function viewHoy(){
   } else {
     mk("comida",HORAS.comida,"Tupper · "+p.L.comida.nombre, p.L.comida.kcal, p.L.comida.prot, p.L.comida);
   }
-  if(FIJO.merienda) mk("merienda", FIJO.merienda.hora, FIJO.merienda.nombre, FIJO.merienda.kcal, FIJO.merienda.prot, null, FIJO.merienda.nota);
+  if(F.merienda) mk("merienda", F.merienda.hora+(F.merienda.ing ? " · Merienda" : ""), F.merienda.nombre, F.merienda.kcal, F.merienda.prot, F.merienda.ing ? F.merienda : null, F.merienda.nota);
   if(!p.libre) mk("cena",HORAS.cena,"Tupper · "+p.L.cena.nombre, p.L.cena.kcal, p.L.cena.prot, p.L.cena);
   if(p.extra) mk("extraHyrox","Con la cena · víspera de HYROX","Extra: "+p.extra.nombre, p.extra.kcal, null);
   v.appendChild(card);
@@ -439,9 +451,9 @@ function viewHoy(){
 
   /* extras + nota */
   const ex = el("div","card");
-  ex.appendChild(el("h2",null, FIJO.cafe ? "Fuera del plan" : "Desayuno, merienda y extras"));
+  ex.appendChild(el("h2",null, F.cafe ? "Fuera del plan" : "Desayuno, merienda y extras"));
   const g2 = el("div","grid2");
-  const fk = el("label","fld"); fk.appendChild(el("span","lab", FIJO.cafe ? "kcal extra" : "kcal"));
+  const fk = el("label","fld"); fk.appendChild(el("span","lab", F.cafe ? "kcal extra" : "kcal"));
   const ik = el("input"); ik.type="number"; ik.inputMode="numeric"; ik.step="10"; ik.value=r.extraKcal||"";
   ik.placeholder="0"; fk.appendChild(ik);
   const fp = el("label","fld"); fp.appendChild(el("span","lab","proteína extra (g)"));
@@ -475,8 +487,13 @@ function viewHoy(){
 
 function openReceta(rec, semPlan, cocina){
   const rows = [];
+  if(rec.fresco){
+    rows.push(["p", `${rec.kcal} kcal`+(rec.prot!=null ? ` · ${rec.prot} g de proteína` : "")+" (estimación). Se prepara al momento, una ración."]);
+    rows.push(["table", ["Ingrediente","1 ración"], rec.ing.map(([nm,q])=>[nomIng(nm), qty(nm,q)])]);
+  } else {
   rows.push(["p", `${rec.kcal} kcal`+(rec.prot!=null ? ` · ${rec.prot} g de proteína` : "")+` por ración (estimación). Menú de la semana ${semPlan}, lote del ${String(cocina).toLowerCase()}.`]);
   rows.push(["table", ["Ingrediente","1 ración","3 raciones"], rec.ing.map(([nm,q])=>[nomIng(nm), qty(nm,q), qty(nm,q*3)])]);
+  }
   rows.push(["h","Preparación"]);
   rows.push(["p", rec.prep]);
   rows.push(["note",PESOS_NOTA]);
@@ -794,18 +811,21 @@ function viewRecetas(){
       const L = S.lotes[key];
       const sub = el("div"); sub.style.marginTop="8px";
       sub.appendChild(el("div","tiny muted",`Tanda ${key==="dom"?1:2} de la semana · 3 comidas + 3 cenas`));
-      for(const tipo of [["Comida",L.comida],["Cena",L.cena]]){
+      const tipos = [["Comida",L.comida],["Cena",L.cena]];
+      if(L.desayuno) tipos.unshift(["Desayuno · cada día",L.desayuno]);
+      if(L.merienda) tipos.splice(2,0,["Merienda · cada día",L.merienda]);
+      for(const tipo of tipos){
         const r = el("div","meal");
         const body = el("div","body");
         body.appendChild(el("div","hora",tipo[0]));
         body.appendChild(el("div","nom",tipo[1].nombre));
-        body.appendChild(el("div","macros",`${tipo[1].kcal} kcal`+(tipo[1].prot!=null ? ` · ${tipo[1].prot} g de proteína` : "")+" por ración"));
+        body.appendChild(el("div","macros",`${tipo[1].kcal} kcal`+(tipo[1].prot!=null ? ` · ${tipo[1].prot} g de proteína` : "")+(tipo[1].fresco ? "" : " por ración")));
         const bt = el("button","linkbtn","Ingredientes y preparación →");
         bt.onclick=()=>openReceta(tipo[1], S.n, L.cocina);
         body.appendChild(bt);
         r.appendChild(body); sub.appendChild(r);
       }
-      if(L.totalKcal) sub.appendChild(el("div","tiny muted",`Total del día: ${L.totalKcal} kcal · ${L.totalProt} g de proteína (incluye café y merienda).`));
+      if(L.totalKcal) sub.appendChild(el("div","tiny muted",`Total del día: ${L.totalKcal} kcal · ${L.totalProt} g de proteína (incluye ${L.desayuno ? "desayuno" : "café"} y merienda).`));
       c.appendChild(sub);
     }
     v.appendChild(c);
@@ -823,6 +843,22 @@ function viewRecetas(){
     fx.appendChild(el("div","note",FIJO.merienda.nota));
     v.appendChild(fx);
   } else if(COCINA.notasPlan){
+    if(DOMINGO.recetas){
+      const dc = el("div","card");
+      dc.appendChild(el("h2",null,DOMINGO.nom));
+      const tiposD = [["Desayuno",DOMINGO.desayuno],["Comida",DOMINGO.recetas[0]],["Merienda",DOMINGO.merienda],["Cena",DOMINGO.recetas[1]]];
+      for(const [t,rc] of tiposD){
+        const r=el("div","meal"); const body=el("div","body");
+        body.appendChild(el("div","hora",t));
+        body.appendChild(el("div","nom",rc.nombre));
+        body.appendChild(el("div","macros",`${rc.kcal} kcal · ${rc.prot} g de proteína`));
+        const bt = el("button","linkbtn","Ingredientes y preparación →");
+        bt.onclick=()=>openReceta(rc, null, "Domingo");
+        body.appendChild(bt);
+        r.appendChild(body); dc.appendChild(r);
+      }
+      v.appendChild(dc);
+    }
     const nx = el("div","card");
     nx.appendChild(el("h2",null,"Notas del plan"));
     const ul = el("ul","clean");
@@ -846,6 +882,19 @@ function listaCompra(usa){
         it.parts.push(plato.nombre+": 3 × "+qty(nm,q));
         map.set(nm, it);
       }
+    }
+  }
+  /* desayuno y merienda de la tanda (3 días); el domingo va con la tanda del miércoles */
+  const addF = (rec, n, lab) => { for(const [nm,q] of rec.ing){
+    const it = map.get(nm) || {nm, q:0, parts:[]};
+    it.q += q*n; it.parts.push(lab+": "+(n>1 ? n+" × " : "")+qty(nm,q)); map.set(nm, it); } };
+  for(const cz of usa){
+    const L = SEMANAS[cz.sem-1].lotes[cz.lote];
+    if(L.desayuno) addF(L.desayuno, 3, "Desayuno");
+    if(L.merienda) addF(L.merienda, 3, "Merienda");
+    if(cz.real==="mie" && DOMINGO.recetas){
+      addF(DOMINGO.desayuno, 1, "Desayuno del domingo"); addF(DOMINGO.merienda, 1, "Merienda del domingo");
+      for(const rc of DOMINGO.recetas) addF(rc, 1, "Domingo · "+rc.nombre);
     }
   }
   if(HYROX){

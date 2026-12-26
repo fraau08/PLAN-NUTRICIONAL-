@@ -6,8 +6,8 @@
    Valores energéticos = estimaciones de cada plan.
    ============================================================ */
 let FIJO = {
-  cafe:     {hora:"10:30",        nombre:"Café con 200 ml de leche", kcal:94,  prot:6},
-  merienda: {hora:"16:30-17:00",  nombre:"4 tortitas de arroz + 60 g de lomo embuchado", kcal:261, prot:22,
+  cafe:     {tit:"Café", hora:"10:30",        nombre:"Café con 200 ml de leche", kcal:94,  prot:6},
+  merienda: {tit:"Merienda", hora:"16:30-17:00",  nombre:"4 tortitas de arroz + 60 g de lomo embuchado", kcal:261, prot:22,
              nota:"Tortitas de ~7 g cada una, leche semidesnatada y lomo de 250 kcal/100 g. Café + merienda ≈ 355 kcal y ~28 g de proteína. El lomo embuchado es carne procesada y aporta sal: conviene alternarlo con pollo u otra proteína poco procesada."}
 };
 const INICIO_DEFECTO = "2026-12-07";   // lunes 7 de diciembre de 2026
@@ -102,89 +102,145 @@ let COMPRA_NOTA = "No se incluyen postres. Pesos en crudo, salvo el arroz congel
 let AJUSTES_NOTA = "Punto de partida del plan: hombre de 24 años, 164 cm, trabajo sedentario, BJJ lunes, martes, jueves y viernes de 18:30 a 20:00.";
 const PLAN_ALV = {FIJO, OBJETIVO, SEMANAS, COMPRA_FIJA, COCINA, HYROX, HORAS, DOMINGO, DEPORTE, COMPRA_TIT, PESOS_NOTA, COMPRA_NOTA, AJUSTES_NOTA};
 
+/* ---------- Magdalena: recetas de su app de nutrición, cuadradas en las tandas ---------- */
+const R_MAG = {
+  /* desayunos 11:00 */
+  huevoAguacate:{nombre:"Huevo revuelto con aguacate", kcal:356, prot:16, fresco:true,
+    ing:[["Huevo",120],["Aguacate",60],["Aceite de oliva",9]],
+    prep:"Bate los huevos con una pizca de sal y cuájalos a fuego suave con el aceite, removiendo. Sírvelos con el aguacate en láminas."},
+  batidoMermelada:{nombre:"Queso batido con mermelada light y nueces", kcal:328, prot:20, fresco:true,
+    ing:[["Queso fresco batido 0 %",199],["Nueces",32],["Mermelada light de fresa",24]],
+    prep:"Pon el queso batido en un bol, añade la mermelada por encima y termina con las nueces troceadas."},
+  yogurWhey:{nombre:"Yogur natural con arándanos y proteína", kcal:316, prot:34, fresco:true,
+    ing:[["Yogur natural",251],["Arándanos",60],["Proteína whey",30]],
+    prep:"Mezcla la proteína en polvo con el yogur hasta que no queden grumos y reparte los arándanos por encima."},
+  cottageRojosD:{nombre:"Queso cottage con frutos rojos", kcal:316, prot:29, fresco:true,
+    ing:[["Queso cottage",250],["Moras",43],["Frambuesas",43],["Arándanos",43]],
+    prep:"Sirve el cottage en un bol y pon encima los arándanos, las frambuesas y las moras."},
+  /* meriendas 17:00 */
+  smoothie:{nombre:"Queso batido con smoothie de frutos rojos, almendras y nueces", kcal:263, prot:21, fresco:true,
+    ing:[["Queso fresco batido 0 %",195],["Leche semidesnatada (ml)",49],["Fresas",32],["Frambuesas",32],["Arándanos",32],["Almendras naturales",8],["Nueces",8]],
+    prep:"Tritura los frutos rojos con la leche (valen congelados). En un vaso alterna dos capas de smoothie y dos de queso batido y termina con los frutos secos."},
+  cottageMiel:{nombre:"Queso cottage con miel y arándanos", kcal:259, prot:23, fresco:true,
+    ing:[["Queso cottage",200],["Arándanos",50],["Miel",10]],
+    prep:"Sirve el cottage, riégalo con la miel y añade los arándanos."},
+  batidoNueces:{nombre:"Queso batido con nueces", kcal:328, prot:25, fresco:true,
+    ing:[["Queso fresco batido 0 %",250],["Nueces",30]],
+    prep:"Sirve el queso batido con las nueces troceadas por encima. La proteína es una estimación: su app no la mostraba."},
+  batidoPistachos:{nombre:"Queso batido con pistachos y miel", kcal:263, prot:17, fresco:true,
+    ing:[["Queso fresco batido 0 %",151],["Pistachos crudos",25],["Miel",13]],
+    prep:"Sirve el queso batido con la miel y los pistachos pelados por encima."},
+  cottageRojosM:{nombre:"Queso cottage con frutos rojos", kcal:258, prot:24, fresco:true,
+    ing:[["Queso cottage",208],["Moras",33],["Frambuesas",33],["Arándanos",33]],
+    prep:"Sirve el cottage en un bol y pon encima los arándanos, las frambuesas y las moras."},
+  yogurPro:{nombre:"Yogur proteico con nueces y miel", kcal:263, prot:17, fresco:true,
+    ing:[["Yogur rico en proteínas",192],["Nueces",15],["Miel",15]],
+    prep:"Pon el yogur en un vaso, añade la miel y las nueces picadas."},
+  /* comidas de tupper */
+  polloBoniato:{nombre:"Pollo a la plancha con boniato y judías verdes", kcal:679, prot:56,
+    ing:[["Pechuga de pollo",231],["Boniato",231],["Judía verde cocida",231],["Aceite de oliva",12]],
+    prep:"Cocina el boniato en dados al microondas (8-10 min, tapado) o al horno. Haz la pechuga a la plancha con parte del aceite y saltea las judías con el resto. Reparte en 3 tuppers."},
+  merluzaPatata:{nombre:"Merluza a la plancha con patata salteada", kcal:471, prot:44,
+    ing:[["Merluza",236],["Patata",236],["Cebollino",12],["Aceite de oliva",12]],
+    prep:"Corta la patata en gajos, hazla 10 min al microondas con un poco de aceite y dórala en la sartén. Marca la merluza con el resto del aceite sin pasarla. Termina con cebollino, sal y pimienta."},
+  garbanzosAtun:{nombre:"Ensalada de garbanzos con atún, queso fresco y pimiento asado", kcal:520, prot:47,
+    ing:[["Garbanzos cocidos",200],["Pimiento rojo asado en conserva",100],["Atún en aceite",80],["Queso fresco",75]],
+    prep:"Lava y escurre los garbanzos. Mézclalos con el pimiento en tiras, el atún escurrido y el queso fresco en dados. Se come fría; aliña al momento con sal."},
+  muslosBoniato:{nombre:"Muslos de pollo con boniato y piñones al horno", kcal:505, prot:44,
+    ing:[["Muslo de pollo",200],["Boniato",200],["Piñones",6],["Aceite de oliva",4]],
+    prep:"Horno a 200 °C. Pon en una fuente untada de aceite los muslos, el boniato en tacos y los piñones, con tomillo, sal y pimienta. Baja a 180 °C y hornea 30-40 min, tapado con papel de horno para que quede jugoso."},
+  salmonGarbanzos:{nombre:"Salmón con garbanzos, espinacas y tomates cherry", kcal:604, prot:48,
+    ing:[["Garbanzos cocidos",200],["Salmón",150],["Tomates cherry",80],["Espinacas",70],["Limón",30],["Aceite de oliva",5]],
+    prep:"Saltea los garbanzos con las espinacas y los cherry partidos. Haz el salmón a la plancha o al horno con limón. Reparte en 3 tuppers."},
+  lomoPatata:{nombre:"Lomo de cerdo a la plancha con patata salteada", kcal:495, prot:47,
+    ing:[["Lomo alto de cerdo",200],["Patata",200],["Aceite de oliva",6]],
+    prep:"Cuece la patata en dados al vapor. Haz el lomo a la plancha con sal y pimienta y saltea la patata junto a la carne con el aceite."},
+  /* cenas de tupper */
+  lubina:{nombre:"Lubina a la plancha con salteado de pimientos y cebolla", kcal:332, prot:36,
+    ing:[["Lubina",180],["Pimiento amarillo",60],["Pimiento rojo",60],["Pimiento verde",60],["Cebolla",50],["Limón",40],["Aceite de oliva",8],["Perejil",5]],
+    prep:"Saltea los pimientos y la cebolla en juliana con el aceite y sal. Marca la lubina 2 min por lado. Sirve sobre la cama de verduras con rodajas de limón y perejil."},
+  hamburguesa:{nombre:"Hamburguesa de pollo con tomate troceado", kcal:367, prot:36,
+    ing:[["Hamburguesa de pollo",180],["Tomate",258],["Aceite de oliva",7]],
+    prep:"Dora la hamburguesa a la plancha por los dos lados. Guarda el tomate aparte y trocéalo al servir, con el aceite, sal y especias."},
+  rodaballo:{nombre:"Rodaballo al horno con salsa de yogur, brócoli y tomates cherry", kcal:384, prot:41,
+    ing:[["Rodaballo",200],["Brócoli congelado",200],["Tomates cherry",102],["Yogur natural",68],["Zumo de limón (ml)",7],["Aceite de oliva",7]],
+    prep:"Hornea el rodaballo con el aceite, sal y pimienta a 200 °C unos 15 min. Cuece el brócoli al vapor. Mezcla el yogur con el limón y el eneldo y guárdalo aparte para el momento de servir."},
+  tortilla:{nombre:"Tortilla de espinacas", kcal:336, prot:24,
+    ing:[["Huevo",174],["Espinacas",73],["Aceite de oliva",7]],
+    prep:"Saltea las espinacas con el aceite, añade el huevo batido con sal y cuaja la tortilla por los dos lados."},
+  polloPimientos:{nombre:"Pechuga de pollo con salteado de pimientos", kcal:335, prot:44,
+    ing:[["Pechuga de pollo",200],["Pimiento rojo",100],["Pimiento verde",100],["Aceite de oliva",7]],
+    prep:"Saltea los pimientos en tiras con el aceite. Haz la pechuga a la plancha con sal y pimienta."},
+  merluzaSalteado:{nombre:"Merluza a la plancha con salteado de pimiento, cebolla y brócoli", kcal:391, prot:41,
+    ing:[["Merluza",200],["Brócoli",200],["Pimiento rojo",83],["Cebolla",83],["Aceite de oliva",8]],
+    prep:"Saltea el brócoli, el pimiento y la cebolla con parte del aceite. Haz la merluza a la plancha con romero, sal y pimienta."},
+  /* domingo */
+  lentejas:{nombre:"Ensalada de lentejas, tomate y cebolla morada", kcal:381, prot:20, fresco:true,
+    ing:[["Lentejas cocidas",200],["Tomate",200],["Cebolla morada",30],["Aceite de oliva",10],["Perejil",2]],
+    prep:"Escurre las lentejas y mézclalas con el tomate y la cebolla picados. Aliña con aceite, sal y perejil."},
+  ensaladaPollo:{nombre:"Ensalada de pollo, manzana, espinacas, nueces y arándanos", kcal:374, prot:34, fresco:true,
+    ing:[["Pechuga de pollo",150],["Manzana",57],["Espinacas",23],["Nueces",11],["Arándanos rojos deshidratados",11],["Aceite de oliva",6]],
+    prep:"Haz la pechuga a la plancha y córtala en tiras. Monta las espinacas con el pollo, la manzana en láminas finas, las nueces y los arándanos. Aliña con aceite, sal y hierbas provenzales."}
+};
+const loteMag = (cocina, comida, cena, desayuno, merienda) => ({
+  cocina, dias: cocina==="Domingo" ? "lunes, martes y miércoles" : "jueves, viernes y sábado",
+  comida:R_MAG[comida], cena:R_MAG[cena],
+  desayuno:Object.assign({hora:"11:00", tit:"Desayuno"}, R_MAG[desayuno]),
+  merienda:Object.assign({hora:"17:00", tit:"Merienda"}, R_MAG[merienda])
+});
+
 const PLAN_MAG = {
   FIJO:{},
   OBJETIVO:{kcal:1725, kcalHyrox:1900, protMin:null, protMax:null, pesoIni:null, pesoObj:null},
   SEMANAS:[
-    { n:1, lotes:{
-      dom:{ cocina:"Domingo", dias:"lunes, martes y miércoles",
-        comida:{nombre:"Pollo al curry con arroz", kcal:605,
-          ing:[["Pechuga de pollo",160],["Arroz",65],["Pimiento",90],["Calabacín",100],["Cebolla",60],["Leche evaporada (ml)",60],["Aceite de oliva",5]],
-          prep:"Con curry y ajo. Cuece el arroz. Dora el pollo en dados y saltéalo con las verduras. Añade ajo, curry y leche evaporada. Cocina a fuego suave hasta que el pollo esté hecho y la salsa espese."},
-        cena:{nombre:"Puré de calabacín y pollo al limón", kcal:370,
-          ing:[["Pechuga de pollo",180],["Calabacín",250],["Puerro",100],["Aceite de oliva",10]],
-          prep:"Con limón y pimienta. Cuece el calabacín y el puerro hasta que estén tiernos. Tritura con un poco del agua de cocción. Dora el pollo y termina con limón y pimienta."}},
-      mie:{ cocina:"Miércoles", dias:"jueves, viernes y sábado",
-        comida:{nombre:"Albóndigas con patatas", kcal:570,
-          ing:[["Ternera picada magra",150],["Patata",250],["Zanahoria",70],["Cebolla",60],["Calabacín",70],["Tomate triturado",150],["Aceite de oliva",5]],
-          prep:"Con ajo y orégano. Forma las albóndigas y hornéalas con las patatas en dados. Sofríe las verduras con el tomate, tritura si quieres una salsa lisa y termina de cocinar las albóndigas en la salsa."},
-        cena:{nombre:"Puré de calabaza y bacalao", kcal:375,
-          ing:[["Bacalao",200],["Calabaza",220],["Zanahoria",130],["Aceite de oliva",10]],
-          prep:"Con pimentón y pimienta. Cuece la calabaza y la zanahoria y tritúralas con un poco de agua de cocción. Hornea el bacalao con pimentón y aceite hasta que esté hecho."}}
-    }},
-    { n:2, lotes:{
-      dom:{ cocina:"Domingo", dias:"lunes, martes y miércoles",
-        comida:{nombre:"Bacalao con garbanzos", kcal:525,
-          ing:[["Bacalao",180],["Garbanzos cocidos",180],["Espinacas",80],["Pimiento",70],["Cebolla",50],["Tomate triturado",150],["Aceite de oliva",5]],
-          prep:"Con pimentón dulce. Sofríe el pimiento y la cebolla con el pimentón. Añade tomate, garbanzos y espinacas. Coloca el bacalao encima, tapa y cocina a fuego suave hasta que esté hecho."},
-        cena:{nombre:"Puré de brócoli y salmón al limón", kcal:465,
-          ing:[["Salmón",150],["Brócoli",250],["Puerro",100],["Aceite de oliva",5]],
-          prep:"Con limón y eneldo. Cuece el brócoli y el puerro y tritura con parte del agua. Hornea el salmón con limón, eneldo y aceite hasta que esté hecho."}},
-      mie:{ cocina:"Miércoles", dias:"jueves, viernes y sábado",
-        comida:{nombre:"Pollo fajita con arroz y salsa de lima", kcal:570,
-          ing:[["Pechuga de pollo",160],["Arroz",65],["Pimiento",180],["Cebolla",70],["Yogur natural",60],["Aceite de oliva",5]],
-          prep:"Con lima, comino y pimentón ahumado. Cuece el arroz. Saltea las tiras de pollo con pimiento, cebolla, comino y pimentón. Mezcla el yogur con lima y sírvelo aparte, sobre el plato ya caliente."},
-        cena:{nombre:"Puré de zanahoria y pollo especiado", kcal:390,
-          ing:[["Pechuga de pollo",180],["Zanahoria",170],["Calabacín",180],["Aceite de oliva",10]],
-          prep:"Con comino y pimentón dulce. Cuece la zanahoria y el calabacín y tritura. Dora el pollo con comino y pimentón y sírvelo junto al puré."}}
-    }},
-    { n:3, lotes:{
-      dom:{ cocina:"Domingo", dias:"lunes, martes y miércoles",
-        comida:{nombre:"Pollo al limón con patatas y verduras", kcal:600,
-          ing:[["Pechuga de pollo",180],["Patata",320],["Calabacín",150],["Cebolla",100],["Aceite de oliva",10]],
-          prep:"Con limón, ajo y orégano. Hornea primero las patatas cortadas pequeñas con cebolla y aceite. Añade el calabacín y el pollo con limón, ajo y orégano. Hornea hasta que el pollo esté hecho."},
-        cena:{nombre:"Puré de calabaza y bacalao al ajo", kcal:365,
-          ing:[["Bacalao",200],["Calabaza",250],["Puerro",100],["Aceite de oliva",10]],
-          prep:"Con ajo y perejil. Cuece la calabaza y el puerro y tritura. Hornea el bacalao con ajo, perejil y aceite hasta que esté hecho."}},
-      mie:{ cocina:"Miércoles", dias:"jueves, viernes y sábado",
-        comida:{nombre:"Arroz con ternera y verduras", kcal:605,
-          ing:[["Ternera picada magra",150],["Arroz",65],["Calabacín",100],["Pimiento",100],["Cebolla",50],["Tomate triturado",120],["Aceite de oliva",5]],
-          prep:"Con ajo y pimentón ahumado. Cuece el arroz. Dora la ternera, añade las verduras y sofríe. Incorpora el tomate y el pimentón, deja reducir la salsa y mezcla con el arroz."},
-        cena:{nombre:"Puré de calabacín y salmón", kcal:470,
-          ing:[["Salmón",150],["Calabacín",250],["Guisantes",100],["Aceite de oliva",5]],
-          prep:"Con limón y pimienta. Cuece el calabacín y los guisantes y tritura con parte del agua. Hornea el salmón con aceite, pimienta y limón hasta que esté hecho."}}
-    }}
+    { n:1, lotes:{ dom:loteMag("Domingo","polloBoniato","lubina","yogurWhey","smoothie"),
+                   mie:loteMag("Miércoles","merluzaPatata","hamburguesa","huevoAguacate","batidoNueces") }},
+    { n:2, lotes:{ dom:loteMag("Domingo","garbanzosAtun","rodaballo","cottageRojosD","batidoPistachos"),
+                   mie:loteMag("Miércoles","muslosBoniato","tortilla","batidoMermelada","cottageMiel") }},
+    { n:3, lotes:{ dom:loteMag("Domingo","salmonGarbanzos","polloPimientos","yogurWhey","cottageRojosM"),
+                   mie:loteMag("Miércoles","lomoPatata","merluzaSalteado","huevoAguacate","yogurPro") }}
   ],
-  COMPRA_FIJA:[["Ajo","—"],["Limón","—"],["Lima","—"],["Pimienta","—"],["Pimentón dulce","—"],["Pimentón ahumado","—"],["Curry","—"],["Comino","—"],["Orégano","—"],["Eneldo","—"],["Perejil","—"]],
+  COMPRA_FIJA:[["Sal","—"],["Pimienta negra","—"],["Tomillo","—"],["Romero","—"],["Eneldo","—"],["Hierbas provenzales","—"],["Especias para la hamburguesa","—"]],
   COCINA:{
-    rutina:"En cada tanda cocina la comida y la cena y divide cada receta en 3 raciones iguales.",
-    org:"<b>Domingo:</b> 3 comidas y 3 cenas para lunes, martes y miércoles.<br><b>Miércoles:</b> 3 comidas y 3 cenas para jueves, viernes y sábado.<br><b>Martes y jueves, víspera de HYROX:</b> añade 180 g de patata hervida a la cena.<br><b>Domingo:</b> comidas flexibles, fuera de las tandas.",
+    rutina:"En cada tanda cocina la comida y la cena y divide cada receta en 3 raciones iguales. El desayuno y la merienda se preparan cada día al momento.",
+    org:"<b>Domingo:</b> 3 comidas y 3 cenas para lunes, martes y miércoles.<br><b>Miércoles:</b> 3 comidas y 3 cenas para jueves, viernes y sábado.<br><b>Martes y jueves, víspera de HYROX:</b> añade 180 g de patata hervida a la cena.<br><b>Domingo:</b> comida y cena frescas, fuera de las tandas.",
     nevera:[
-      "Refrigera los platos en recipientes poco profundos antes de 2 h y congela las raciones que comerás después de 2 días.",
-      "Para el arroz, enfría en 1 h y congela las raciones que no comerás en 24 h.",
-      "Descongela en la nevera y recalienta el arroz una sola vez."
+      "Refrigera los platos en recipientes poco profundos antes de 2 h y congela las raciones que comerás después de 2 días, sobre todo las de pescado.",
+      "Guarda aparte lo que se estropea al recalentar: el tomate de la hamburguesa y la salsa de yogur del rodaballo.",
+      "Descongela en la nevera y recalienta una sola vez."
     ],
     temps: PLAN_ALV.COCINA.temps,
     avisos:[
-      "Las kcal corresponden a cada plato. Suma desayuno y merienda para ver cuánto te falta para tu objetivo (1.900 con HYROX y 1.725 sin HYROX).",
-      "Algunos días necesitarás ampliar las raciones o completar la cena, por ejemplo, con arroz, patata o queso fresco batido.",
+      "Recetas y cantidades de su app de nutrición. Los días de tupper suman entre 1.430 y 1.590 kcal con desayuno y merienda, por debajo de 1.725 (1.900 con HYROX).",
+      "Los añadidos que propone la app (ensalada de tomate o de lechuga, melón con nueces) no están contados. La ensalada de tomate o lechuga se puede añadir sin preocuparse; el melón con nueces suma bastante más.",
       "Conservación: Agencia Catalana de Seguridad Alimentaria y NHS."
     ],
     notasPlan:[
-      "Martes y jueves, víspera de HYROX: añade 180 g de patata hervida a la cena (~140 kcal). Pésala en crudo. Puedes servirla aparte o triturarla con el puré.",
-      "Domingo, comidas flexibles: para comer, ensalada de garbanzos, atún, tomate y pepino; para cenar, puré de verduras con tortilla. Si las eliges, añade los ingredientes a tu compra.",
-      "Las kcal corresponden a cada plato. Suma desayuno y merienda: objetivo 1.900 kcal con HYROX y 1.725 sin HYROX."
+      "Cada tanda trae su comida y su cena de tupper y también su desayuno (11:00) y su merienda (17:00), que se preparan al momento.",
+      "Días de tupper: entre 1.430 y 1.590 kcal con desayuno y merienda, por debajo de 1.725 (1.900 con HYROX). Proteína: entre 110 y 150 g al día.",
+      "Martes y jueves, víspera de HYROX: añade 180 g de patata hervida a la cena (~140 kcal). Pésala en crudo.",
+      "Domingo: comida, ensalada de lentejas, tomate y cebolla morada (381 kcal); cena, ensalada de pollo, manzana, espinacas, nueces y arándanos (374 kcal). Desayuno, cottage con frutos rojos; merienda, queso batido con nueces.",
+      "Los añadidos de la app (ensalada de tomate o lechuga, melón con nueces) no están contados en las kcal."
     ]
   },
   HYROX:{dias:[2,4], extra:{nombre:"180 g de patata hervida", kcal:140, g:180}},
-  HORAS:{comida:"Comida", cena:"Cena", libre:"Comida y cena"},
-  DOMINGO:{nom:"Domingo de comidas flexibles", txt:"Comida: ensalada de garbanzos, atún, tomate y pepino · Cena: puré de verduras con tortilla", com:"Comida flexible", cen:"Cena flexible"},
+  HORAS:{comida:"Comida · 14:00", cena:"Cena · 21:00", libre:"Comida y cena"},
+  DOMINGO:{nom:"Domingo fuera de tandas",
+    txt:"Comida: ensalada de lentejas, tomate y cebolla morada (381 kcal) · Cena: ensalada de pollo, manzana, espinacas, nueces y arándanos (374 kcal)",
+    com:"Comida del domingo", cen:"Cena del domingo",
+    recetas:[R_MAG.lentejas, R_MAG.ensaladaPollo],
+    desayuno:Object.assign({hora:"11:00", tit:"Desayuno"}, R_MAG.cottageRojosD),
+    merienda:Object.assign({hora:"17:00", tit:"Merienda"}, R_MAG.batidoNueces)},
   DEPORTE:"HYROX",
   COMPRA_TIT:"Revisa la despensa",
-  PESOS_NOTA:"Pesos en crudo, salvo garbanzos escurridos.",
-  COMPRA_NOTA:"Pesos en crudo, salvo garbanzos escurridos. Incluye 180 g de patata por tanda para la cena de la víspera de HYROX. Las comidas flexibles del domingo no están incluidas.",
+  PESOS_NOTA:"Pesos en crudo, salvo garbanzos y lentejas cocidos y escurridos, judía verde cocida y conservas escurridas.",
+  COMPRA_NOTA:"Pesos en crudo, salvo legumbres cocidas, judía verde cocida y conservas. Incluye desayunos y meriendas de cada tanda (3 días) y 180 g de patata por tanda para la víspera de HYROX. La lista de jueves a sábado suma también el desayuno, la merienda, la comida y la cena del domingo siguiente.",
   AJUSTES_NOTA:null
 };
+for(const S of PLAN_MAG.SEMANAS) for(const L of Object.values(S.lotes)){
+  L.totalKcal = L.comida.kcal+L.cena.kcal+L.desayuno.kcal+L.merienda.kcal;
+  L.totalProt = L.comida.prot+L.cena.prot+L.desayuno.prot+L.merienda.prot;
+}
 const PLANES = {alvaro:PLAN_ALV, magdalena:PLAN_MAG};
 function usarPlan(id){
   const P = PLANES[id] || PLAN_ALV;
