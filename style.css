@@ -231,3 +231,25 @@ ul.clean li{margin:5px 0;font-size:14px}
 @media(max-width:420px){.pli{font-size:13px;gap:6px}.plate{padding:16px;gap:12px}}
 @media(max-width:340px){.plate{grid-template-columns:1fr}.platefig{max-width:220px;width:100%;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.lava i{animation-play-state:paused!important}#view.anim>*,#view.anim .platefig svg,.pulso,.meal.recien,.meal.recien .tick,nav.tabs svg,.sheet .panel{animation:none!important}.confeti{display:none}.card:hover{transform:none}}
+
+/* imagen del plato */
+.platoimg{margin:10px 0 12px;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px -14px rgba(0,0,0,.45);border:1px solid var(--edge)}
+.platoimg svg{display:block;width:100%;height:auto}
+/* calendario */
+.calnav{margin:6px 0 10px}
+.calnav b{font:650 16px var(--text);color:var(--ink)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.caldw{text-align:center;font:600 11px var(--text);color:var(--ink2);padding:2px 0}
+.calday{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--plane2);color:var(--ink);font:600 14px var(--text);cursor:pointer;display:grid;place-items:center;position:relative;padding:0}
+.calday.fut{opacity:.45}
+.calday.hoy{outline:2px solid var(--acc);outline-offset:1px}
+.calday.full{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 6px 14px -8px var(--acc)}
+.calday.part{background:linear-gradient(to top,var(--accsoft) var(--p),var(--plane2) var(--p));border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.calstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}
+.calstats div{background:var(--plane2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.calstats b{display:block;font:700 22px var(--text);color:var(--ink)}
+.calstats span{font:500 11.5px/1.25 var(--text);color:var(--ink2)}
+.callg{display:flex;gap:14px;flex-wrap:wrap;font:500 12px var(--text);color:var(--ink2);margin:4px 0 8px}
+.callg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px;background:var(--plane2);border:1px solid var(--line)}
+.callg i.full{background:var(--acc);border-color:var(--acc)}
+.callg i.part{background:var(--accsoft);border-color:var(--acc)}

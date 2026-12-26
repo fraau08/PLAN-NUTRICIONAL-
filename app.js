@@ -1,3 +1,4 @@
+const APP_VERSION = "2026-12-26.3";
 /* ============================  ESTADO Y ALMACENAMIENTO  ============================
    Todo se guarda en este dispositivo (localStorage). Haz copias desde Ajustes. */
 let LSKEY = "plan1800.v1";
@@ -502,6 +503,7 @@ function viewHoy(){
 
 function openReceta(rec, semPlan, cocina){
   const rows = [];
+  if(window.platoSVG) rows.push(["img", platoSVG(rec)]);
   if(rec.fresco){
     rows.push(["p", `${rec.kcal} kcal`+(rec.prot!=null ? ` · ${rec.prot} g de proteína` : "")+" (estimación). Se prepara al momento, una ración."]);
     rows.push(["table", ["Ingrediente","1 ración"], rec.ing.map(([nm,q])=>[nomIng(nm), qty(nm,q)])]);
@@ -1074,6 +1076,7 @@ function openSheet(title, rows, extra){
   sheetPanel.appendChild(head);
   for(const row of (rows||[])){
     if(row[0]==="p") sheetPanel.appendChild(el("p","small",row[1]));
+    else if(row[0]==="img"){ const fg=el("div","platoimg"); fg.innerHTML=row[1]; sheetPanel.appendChild(fg); }
     else if(row[0]==="h"){ const h=el("h3",null,row[1]); h.style.marginTop="14px"; sheetPanel.appendChild(h); }
     else if(row[0]==="note") sheetPanel.appendChild(el("div","note",row[1]));
     else if(row[0]==="table"){
@@ -1088,6 +1091,70 @@ function openSheet(title, rows, extra){
   if(extra) extra(sheetPanel);
   sheet.setAttribute("open","");
   sheetPanel.scrollTop=0;
+}
+
+/* ---- calendario de días completados ---- */
+function estadoDia(iso){
+  const p = planDe(iso), r = dayRec(iso), F = fijoDe(p), PL = platosDe(p);
+  const tomas = [];
+  if(F.cafe) tomas.push("cafe");
+  if(PL) tomas.push("comida");
+  if(F.merienda) tomas.push("merienda");
+  if(PL) tomas.push("cena");
+  if(p.extra) tomas.push("extraHyrox");
+  return {total:tomas.length, hechas:tomas.filter(k=>r[k]).length};
+}
+let calMes = null;
+function openCalendario(){
+  const hoy = todayISO();
+  if(!calMes) calMes = hoy.slice(0,7);
+  const [y,m] = calMes.split("-").map(Number);
+  const dias = new Date(y, m, 0).getDate();
+  const pad = n => String(n).padStart(2,"0");
+  const ini = arranqueISO();
+  openSheet("Días completados", [], panel=>{
+    const nav = el("div","between calnav");
+    const pv = el("button","iconbtn","‹"); pv.setAttribute("aria-label","Mes anterior");
+    const nx = el("button","iconbtn","›"); nx.setAttribute("aria-label","Mes siguiente");
+    const mv = d => { const dt = new Date(y, m-1+d, 1); calMes = dt.getFullYear()+"-"+pad(dt.getMonth()+1); openCalendario(); };
+    pv.onclick=()=>mv(-1); nx.onclick=()=>mv(1);
+    nav.append(pv, el("b",null, ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][m-1]+" "+y), nx);
+    panel.appendChild(nav);
+    const grid = el("div","calgrid");
+    for(const d of ["L","M","X","J","V","S","D"]) grid.appendChild(el("span","caldw",d));
+    const off = (new Date(y, m-1, 1).getDay()+6)%7;
+    for(let i=0;i<off;i++) grid.appendChild(el("span"));
+    let completos = 0, parciales = 0;
+    for(let d=1; d<=dias; d++){
+      const iso = y+"-"+pad(m)+"-"+pad(d);
+      const b = el("button","calday");
+      b.appendChild(el("span",null,String(d)));
+      const fut = iso > hoy, antes = iso < ini;
+      if(iso===hoy) b.classList.add("hoy");
+      if(!fut && !antes){
+        const e = estadoDia(iso);
+        if(e.total && e.hechas===e.total){ b.classList.add("full"); completos++; }
+        else if(e.hechas>0){ b.classList.add("part"); b.style.setProperty("--p", Math.round(e.hechas/e.total*100)+"%"); parciales++; }
+        b.title = e.hechas+" de "+e.total+" tomas";
+      } else b.classList.add("fut");
+      b.onclick=()=>{ cursor=iso; tab="hoy"; closeSheet(); render(); window.scrollTo(0,0); };
+      grid.appendChild(b);
+    }
+    panel.appendChild(grid);
+    /* racha actual */
+    let racha = 0, dd = hoy;
+    if(estadoDia(dd).hechas < estadoDia(dd).total) dd = addDays(dd,-1);
+    while(dd >= ini){ const e = estadoDia(dd); if(e.total && e.hechas===e.total){ racha++; dd = addDays(dd,-1); } else break; }
+    const st = el("div","calstats");
+    for(const [n,t] of [[completos,"días completos este mes"],[parciales,"días a medias"],[racha, racha===1?"día seguido":"días seguidos"]]){
+      const c = el("div"); c.appendChild(el("b",null,String(n))); c.appendChild(el("span",null,t)); st.appendChild(c);
+    }
+    panel.appendChild(st);
+    const lg = el("div","callg");
+    lg.innerHTML = `<span><i class="full"></i>Todas las tomas</span><span><i class="part"></i>Algunas tomas</span><span><i></i>Sin marcar</span>`;
+    panel.appendChild(lg);
+    panel.appendChild(el("div","note","Plan de "+(PERFILES[perfil]||perfil)+". Toca un día para abrirlo en Hoy."));
+  });
 }
 
 /* ---- copias de seguridad ---- */
@@ -1134,6 +1201,7 @@ function importarTexto(txt){
 
 function openAjustes(){
   openSheet("Ajustes de "+PERFILES[perfil], [], (panel)=>{
+    panel.appendChild(el("div","tiny muted","Versión de la app: "+APP_VERSION));
     const mkF=(lab,type,val,step)=>{
       const f=el("label","fld"); f.appendChild(el("span","lab",lab));
       const i=el("input"); i.type=type; if(step)i.step=step; i.value=val??""; f.appendChild(i);
@@ -1243,6 +1311,7 @@ function setPerfil(p){
 }
 document.getElementById("perfilSel").onchange = e=>setPerfil(e.target.value);
 document.getElementById("btnCfg").onclick = openAjustes;
+document.getElementById("btnCal").onclick = ()=>{ calMes = null; openCalendario(); };
 document.getElementById("btnTheme").onclick = ()=>{
   const cur = document.documentElement.getAttribute("data-theme");
   const next = cur==="dark" ? "light" : cur==="light" ? "" : "dark";
@@ -1266,6 +1335,21 @@ document.addEventListener("visibilitychange", ()=>{
   render.dia = todayISO();
   cargarPerfil();
   if("serviceWorker" in navigator && location.hostname.endsWith("github.io")){
-    navigator.serviceWorker.register("sw.js").catch(()=>{});
+    navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).catch(()=>{});
   }
+  /* al volver a la app (en el móvil queda abierta en segundo plano) mira si hay versión nueva y recarga */
+  const buscarVersion = ()=>{
+    if(!location.hostname.endsWith("github.io")) return;
+    fetch("version.json?t="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
+      if(j && j.v && j.v!==APP_VERSION){
+        let ya = null; try{ ya = sessionStorage.getItem("plan.recarga"); }catch(e){}
+        if(ya===j.v) return;                         // evita recargas en bucle
+        try{ sessionStorage.setItem("plan.recarga", j.v); }catch(e){}
+        toast("Actualizando a la última versión…");
+        setTimeout(()=>location.reload(), 600);
+      }
+    }).catch(()=>{});
+  };
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") buscarVersion(); });
+  buscarVersion();
 })();
